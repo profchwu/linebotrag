@@ -27,7 +27,7 @@
 | AI／RAG 內容可信度 | 可能有錯誤、提示注入及敏感內容外洩；Prompt 不構成權限邊界。正式 RAG 需文件存取權限、來源追溯及輸出審查 |
 | Google OAuth 權限 | spreadsheets 範圍不是限單檔；目前程式限定指定 ID，但 token 本身權限更廣 |
 | 第三方後端與資料保留 | 自訂後端可見 Key／Token，代管平台及供應商紀錄不受本專案控制 |
-| 本機資料與共享來源 | 規則、文件與偏好存於 localStorage；GitHub Pages 同一帳號不同儲存庫共用 origin，不是彼此隔離的敏感資料環境 |
+| 本機資料與共享來源 | 規則、文件與偏好暫存於 sessionStorage；GitHub Pages 同一帳號不同儲存庫共用 origin，不是彼此隔離的敏感資料環境 |
 | HTML 安全政策 | 未實作嚴格 CSP；GitHub Pages 不會套用 Netlify 的 _headers。程式語法檢查目前使用 new Function 但不執行生成內容 |
 | 費用與服務限制 | 模型測試可能計費；沒有跨平台費用硬上限，需在供應商與主機設定配額 |
 | 功能成熟度 | OCR、Drive 自動更新、向量索引未完成；Setting 尚未自動匯入網頁，Data 尚未自動記錄對話 |

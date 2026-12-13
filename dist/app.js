@@ -12,13 +12,33 @@ const initialDocs=[
 {id:'d6',name:'教學評量設計筆記.txt',type:'TXT',pages:2,status:'ready',chunks:5,method:'文字擷取',time:'昨天 15:06',size:'4.8 KB',text:'評量設計以實作任務為主。學員需要完成一個能查詢試算表資料的 LINE Bot，並記錄測試結果。\n\n驗收條件：查詢正確資料、處理找不到資料的情況、隱藏 API Key、不洩漏其他學員資訊。'}
 ];
 const defaults={auto:true,interval:'15',subfolders:false,ocr:true,limit:100,drive:'',sheetUrl:'',role:'你是親切且專業的課程助教。請使用繁體中文，依據課程文件回答問題；找不到資料時，請清楚說明並引導使用者洽詢客服。',keywords:'課程,報名,上課,退費',botName:'課程小幫手',provider:'Gemini',model:'',fallback:'目前資料中找不到答案，請洽詢課程管理者。',match:'contains'};
-let saved;try{saved=JSON.parse(localStorage.getItem('relay-demo-v1')||'null')}catch{}
+const stateKey = 'relay-demo-v1';
+let saved;
+try {
+  saved = JSON.parse(sessionStorage.getItem(stateKey) || 'null');
+  if (localStorage.getItem(stateKey)) {
+    if (confirm('此瀏覽器有舊版資料。確定將它移至本分頁（關閉後清除）？取消會保留原資料且不載入。')) {
+      const legacy = localStorage.getItem(stateKey);
+      if (!saved) {
+        saved = JSON.parse(legacy);
+        sessionStorage.setItem(stateKey, legacy);
+        localStorage.removeItem(stateKey);
+      }
+    }
+  }
+} catch { toast('無法轉移舊資料，請檢查瀏覽器儲存權限。'); }
+document.querySelector('#clear-session').onclick = () => {
+  if (!confirm('清除本分頁及舊版留在此瀏覽器的文件、規則和設定？')) return;
+  sessionStorage.removeItem(stateKey);
+  localStorage.removeItem(stateKey);
+  location.reload();
+};
 let state={docs:structuredClone(initialDocs),config:{...defaults},events:[],sheet:null,...(saved&&Array.isArray(saved.docs)?saved:{})};
 state.config={...defaults,...state.config};
 let page='knowledge',filter='all',query='',syncing=false,activeSheet=0,selectedProvider=state.config.provider,chatMessages=[],sourceRevision=0;
 const labels={knowledge:['知識庫','KNOWLEDGE BASE'],sheets:['試算表連接','GOOGLE SHEETS'],models:['AI 模型','MODEL CONNECTIONS'],gas:['GAS 編輯器','CODE WORKSPACE'],test:['對話測試','PLAYGROUND'],settings:['Setting','PROJECT SETTINGS']};
 const navIcons={sheets:'sheet',knowledge:'book',models:'spark',gas:'code',test:'chat',settings:'settings'};
-function save(){try{localStorage.setItem('relay-demo-v1',JSON.stringify(state))}catch{toast('本機儲存空間不足，本次變更只保留在目前頁面。')}}
+function save(){try{sessionStorage.setItem(stateKey,JSON.stringify(state))}catch{toast('本機儲存空間不足，本次變更只保留在目前頁面。')}}
 function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3800)}
 function eventLog(title,description){state.events.unshift({title,description,time:new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})});state.events=state.events.slice(0,8);save()}
 function button(label,action,ico,kind=''){return `<button class="btn ${kind}" data-action="${action}">${ico?icon(ico):''}${label}</button>`}

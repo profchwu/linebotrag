@@ -6,7 +6,7 @@ const elements=new Map();
 const listeners=new Map();
 let savedState="";
 const document={querySelector(key){if(!elements.has(key))elements.set(key,{innerHTML:'',textContent:'',value:'',addEventListener(){},classList:{add(){},remove(){}}});return elements.get(key)},addEventListener(type,handler){if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(handler)},querySelectorAll(){return []}};
-const sandbox={document,window:{addEventListener(){}},location:{hash:''},localStorage:{getItem(){return null},setItem(key,value){savedState=value}},structuredClone,console,setTimeout,clearTimeout,URL,Blob};
+const sandbox={document,window:{addEventListener(){}},location:{hash:''},localStorage:{getItem(){return null},setItem(){assert.fail("Unexpected persistent write")}},sessionStorage:{getItem(){return null},setItem(key,value){savedState=value}},structuredClone,console,setTimeout,clearTimeout,URL,Blob};
 vm.createContext(sandbox);
 vm.runInContext(readFileSync(new URL('./dist/app.js',import.meta.url),'utf8'),sandbox);
 vm.runInContext(readFileSync(new URL('./dist/connections.js',import.meta.url),'utf8'),sandbox);
